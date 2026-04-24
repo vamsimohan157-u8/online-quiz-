@@ -1,0 +1,119 @@
+import json
+import os
+
+USER_FILE = "users.json"
+SCORE_FILE = "scores.txt"
+
+
+# ---------- Load Users ----------
+def load_users():
+    if not os.path.exists(USER_FILE):
+        return {}
+    with open(USER_FILE, "r") as file:
+        return json.load(file)
+
+
+# ---------- Save Users ----------
+def save_users(users):
+    with open(USER_FILE, "w") as file:
+        json.dump(users, file)
+
+
+# ---------- Register ----------
+def register():
+    users = load_users()
+    print("\n--- Register ---")
+
+    username = input("Enter username: ")
+
+    if username in users:
+        print("❌ Username already exists\n")
+        return
+
+    password = input("Enter password: ")
+    users[username] = password
+    save_users(users)
+
+    print("✅ Registration successful\n")
+
+
+# ---------- Login ----------
+def login():
+    users = load_users()
+    print("\n--- Login ---")
+
+    username = input("Username: ")
+    password = input("Password: ")
+
+    if username in users and users[username] == password:
+        print("✅ Login successful\n")
+        return username
+    else:
+        print("❌ Invalid username or password\n")
+        return None
+
+
+# ---------- Quiz ----------
+def start_quiz():
+    questions = [
+        ["Capital of India?", "A. Mumbai", "B. Delhi", "C. Chennai", "D. Kolkata", "B"],
+        ["2 + 2 = ?", "A. 3", "B. 4", "C. 5", "D. 6", "B"],
+        ["Python is a?", "A. Snake", "B. Language", "C. Game", "D. Car", "B"]
+    ]
+
+    score = 0
+    print("\n--- Quiz Started ---")
+
+    for q in questions:
+        print("\n" + q[0])
+        for i in range(1, 5):
+            print(q[i])
+
+        answer = input("Enter your answer (A/B/C/D): ").upper()
+
+        if answer == q[5]:
+            print("✅ Correct!")
+            score += 1
+        else:
+            print("❌ Wrong!")
+
+    return score, len(questions)
+
+
+# ---------- Save Score ----------
+def save_score(username, score, total):
+    with open(SCORE_FILE, "a") as file:
+        file.write(f"{username} : {score}/{total}\n")
+
+
+# ---------- Main Menu ----------
+def main():
+    while True:
+        print("🎯 ONLINE QUIZ SYSTEM")
+        print("1. Register")
+        print("2. Login")
+        print("3. Exit")
+
+        choice = input("Enter choice: ").strip()
+
+        if choice == "1":
+            register()
+
+        elif choice == "2":
+            user = login()
+            if user:
+                score, total = start_quiz()
+                print(f"\n🏆 Your Score: {score}/{total}")
+                save_score(user, score, total)
+
+        elif choice == "3":
+            print("👋 Exiting... Bye!")
+            break
+
+        else:
+            print("❌ Invalid choice\n")
+
+
+# ---------- Run Program ----------
+if __name__ == "__main__":
+    main()
